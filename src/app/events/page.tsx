@@ -1,126 +1,96 @@
 "use client"
 
-import { useState } from "react"
-import { Search, Calendar as CalendarIcon, Filter } from "lucide-react"
-
-import { Button } from "@/components/ui/button"
+import { useState, useEffect } from "react"
+import { getAllEvents } from "@/server/actions/event"
+import { EventCard } from "@/components/events/event-card"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { EventCard } from "@/components/shared/event-card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-
-const events = [
-    {
-        id: "e1",
-        title: "Summer Jazz Festival",
-        date: "AUG 15",
-        time: "4:00 PM",
-        location: "City Park Amphitheatre",
-        image: "https://images.unsplash.com/photo-1514525253440-b393452e8d26?q=80&w=800&auto=format&fit=crop",
-        category: "Music",
-        price: "25",
-    },
-    {
-        id: "e2",
-        title: "Artisan Food Market",
-        date: "AUG 18",
-        time: "10:00 AM",
-        location: "Downtown Square",
-        image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?q=80&w=800&auto=format&fit=crop",
-        category: "Food",
-        price: "0",
-    },
-    {
-        id: "e3",
-        title: "Tech Startup Mixer",
-        date: "AUG 20",
-        time: "6:30 PM",
-        location: "Innovation Hub",
-        image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=800&auto=format&fit=crop",
-        category: "Networking",
-        price: "15",
-    },
-    {
-        id: "e4",
-        title: "Yoga in the Park",
-        date: "AUG 22",
-        time: "8:00 AM",
-        location: "Greenbelt Park",
-        image: "https://images.unsplash.com/photo-1599447421405-0c325dfa4de1?q=80&w=800&auto=format&fit=crop",
-        category: "Wellness",
-        price: "10",
-    },
-    {
-        id: "e5",
-        title: "Live Stand-up Comedy",
-        date: "AUG 25",
-        time: "9:00 PM",
-        location: "The Laugh Factory",
-        image: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?q=80&w=800&auto=format&fit=crop",
-        category: "Entertainment",
-        price: "30",
-    },
-    {
-        id: "e6",
-        title: "Modern Art Exhibition",
-        date: "SEP 01",
-        time: "10:00 AM",
-        location: "City Gallery",
-        image: "https://images.unsplash.com/photo-1518998053901-5348d3969105?q=80&w=800&auto=format&fit=crop",
-        category: "Art",
-        price: "12",
-    },
-]
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Calendar, Search } from "lucide-react"
 
 export default function EventsPage() {
-    const [filter, setFilter] = useState("All")
+    const [events, setEvents] = useState<any[]>([])
+    const [search, setSearch] = useState("")
+    const [priceFilter, setPriceFilter] = useState<string>("all")
+    const [loading, setLoading] = useState(true)
 
-    const categories = ["All", "Music", "Food", "Art", "Wellness", "Networking", "Entertainment"]
+    useEffect(() => {
+        loadEvents()
+    }, [search, priceFilter])
 
-    const filteredEvents = filter === "All"
-        ? events
-        : events.filter(e => e.category === filter)
+    const loadEvents = async () => {
+        setLoading(true)
+
+        const filters: any = {}
+        if (search) filters.search = search
+
+        if (priceFilter === "free") {
+            filters.maxPrice = 0
+        } else if (priceFilter === "under25") {
+            filters.maxPrice = 25
+        } else if (priceFilter === "under50") {
+            filters.maxPrice = 50
+        }
+        // "all" value means no price filter
+
+        const result = await getAllEvents(filters)
+        if (result.success) {
+            setEvents(result.events || [])
+        }
+        setLoading(false)
+    }
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary mb-2">
-                        Upcoming Events
-                    </h1>
-                    <p className="text-muted-foreground">Discover what's happening in your city</p>
+        <div className="min-h-screen bg-muted/30">
+            <div className="container mx-auto px-4 py-8">
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-4xl font-bold mb-2">Upcoming Events</h1>
+                    <p className="text-muted-foreground">Discover and book tickets for amazing events</p>
                 </div>
 
-                <div className="flex w-full md:w-auto gap-2">
-                    <div className="relative flex-grow md:w-64">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                        <Input placeholder="Search events..." className="pl-10" />
+                {/* Filters */}
+                <div className="flex flex-col md:flex-row gap-4 mb-8">
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Search events..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="pl-10"
+                        />
                     </div>
-                    <Button variant="outline"><Filter className="h-4 w-4 mr-2" /> Filter</Button>
+                    <Select value={priceFilter} onValueChange={setPriceFilter}>
+                        <SelectTrigger className="w-full md:w-64">
+                            <SelectValue placeholder="All prices" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All prices</SelectItem>
+                            <SelectItem value="free">Free</SelectItem>
+                            <SelectItem value="under25">Under $25</SelectItem>
+                            <SelectItem value="under50">Under $50</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
-            </div>
 
-            <div className="mb-8 overflow-x-auto pb-2">
-                <Tabs defaultValue="All" onValueChange={setFilter}>
-                    <TabsList>
-                        {categories.map(cat => (
-                            <TabsTrigger key={cat} value={cat}>{cat}</TabsTrigger>
+                {/* Events Grid */}
+                {loading ? (
+                    <div className="text-center py-12">
+                        <p className="text-muted-foreground">Loading events...</p>
+                    </div>
+                ) : events.length === 0 ? (
+                    <div className="text-center py-12">
+                        <Calendar className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                        <p className="text-muted-foreground">No events found</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {events.map((event) => (
+                            <EventCard key={event.id} event={event} />
                         ))}
-                    </TabsList>
-                </Tabs>
+                    </div>
+                )}
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredEvents.map(event => (
-                    <EventCard key={event.id} {...event} />
-                ))}
-            </div>
-
-            {filteredEvents.length === 0 && (
-                <div className="text-center py-20 text-muted-foreground">
-                    No events found in this category.
-                </div>
-            )}
         </div>
     )
 }

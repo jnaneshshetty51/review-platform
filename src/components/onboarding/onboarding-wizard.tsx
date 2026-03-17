@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Check } from "lucide-react"
+import { createBusiness } from "@/server/actions/business"
 
 import { Progress } from "@/components/ui/progress"
 // Import steps
@@ -35,10 +36,24 @@ export function BusinessOnboardingWizard() {
 
     const handleSubmit = async () => {
         setIsSubmitting(true)
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000))
-        setIsSubmitting(false)
-        setIsSuccess(true)
+
+        try {
+            const result = await createBusiness(data)
+
+            if (result.error) {
+                // Handle error - could show toast or error message
+                console.error("Business creation error:", result.error)
+                setIsSubmitting(false)
+                return
+            }
+
+            // Success!
+            setIsSubmitting(false)
+            setIsSuccess(true)
+        } catch (error) {
+            console.error("Unexpected error:", error)
+            setIsSubmitting(false)
+        }
     }
 
     if (isSuccess) {

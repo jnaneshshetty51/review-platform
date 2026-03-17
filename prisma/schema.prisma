@@ -115,3 +115,26 @@ model Reward {
   source    String
   createdAt DateTime @default(now())
 }
+
+model RewardCatalog {
+  id          String       @id @default(cuid())
+  name        String
+  description String
+  pointsCost  Int
+  category    String
+  imageUrl    String?
+  stock       Int          @default(0)
+  active      Boolean      @default(true)
+  redemptions Redemption[]
+  createdAt   DateTime     @default(now())
+}
+
+model Redemption {
+  id          String        @id @default(cuid())
+  userId      String
+  rewardId    String
+  reward      RewardCatalog @relation(fields: [rewardId], references: [id])
+  pointsSpent Int
+  status      String        @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  createdAt   DateTime      @default(now())
+}

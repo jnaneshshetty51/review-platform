@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Review Platform
 
-## Getting Started
+A modern, full-stack Local Business Discovery and Review Platform built with Next.js 15, Prisma, and NextAuth.
 
-First, run the development server:
+## 🌟 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Business Discovery**: Browse verified local businesses across various categories (Cafes, Restaurants, Fitness, etc.).
+- **Authentic Reviews**: Share experiences, provide ratings, and read authentic community feedback.
+- **Reward System**: Earn points for contributing reviews and redeem them for exciting rewards.
+- **Event Management**: Hosted events by businesses with integrated ticket sales.
+- **Business Onboarding**: Seamless flow for business owners to list and verify their establishments.
+- **Community Engagement**: Leaderboards for top reviewers and community stats.
+- **Real-time Analytics**: Platform-wide stats for businesses, reviews, and events.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework**: [Next.js](https://nextjs.org/) (App Router)
+- **Authentication**: [NextAuth.js](https://next-auth.js.org/)
+- **Database**: [Prisma](https://www.prisma.io/) with PostgreSQL
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [Radix UI](https://www.radix-ui.com/) & [Shadcn UI](https://ui.shadcn.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Storage**: [Minio](https://min.io/) for file uploads
+- **Forms**: [React Hook Form](https://react-hook-form.com/) with [Zod](https://zod.dev/) validation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🛠️ Getting Started
 
-## Learn More
+### Prerequisites
 
-To learn more about Next.js, take a look at the following resources:
+- Node.js 18+ 
+- PostgreSQL database
+- Minio server (for storage)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Installation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/jnaneshshetty51/review-platform.git
+   cd review-platform
+   ```
 
-## Deploy on Vercel
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Set up environment variables**:
+   Create a `.env` file in the root directory and add the following:
+   ```env
+   DATABASE_URL="postgresql://..."
+   NEXTAUTH_SECRET="..."
+   NEXTAUTH_URL="http://localhost:3000"
+   MINIO_ENDPOINT="..."
+   MINIO_ACCESS_KEY="..."
+   MINIO_SECRET_KEY="..."
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Run database migrations**:
+   ```bash
+   npx prisma migrate dev
+   ```
+
+5. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+
+## 📱 Project Structure
+
+- `src/app`: Page components and API routes (Next.js App Router).
+- `src/components`: Reusable UI components.
+- `src/server`: Server-side logic and Prisma queries.
+- `src/lib`: Utility functions and mock data.
+- `src/hooks`: Custom React hooks.
+- `prisma`: Database schema and migrations.
+
+## 📄 License
+
+This project is licensed under the MIT License.

@@ -1,146 +1,126 @@
-"use client"
-
-import { useState } from "react"
-import Image from "next/image"
-import { notFound } from "next/navigation"
-import { Calendar, Clock, MapPin, Share2, Ticket, Users } from "lucide-react"
-
-import { Button } from "@/components/ui/button"
+import { getEventById } from "@/server/actions/event"
+import { TicketPurchaseForm } from "@/components/events/ticket-purchase-form"
+import { EventCard } from "@/components/events/event-card"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { BookingWizard } from "@/components/events/booking/booking-wizard"
-import { Card } from "@/components/ui/card"
+import { Calendar, MapPin, Building2, Users } from "lucide-react"
+import { format } from "date-fns"
+import { notFound } from "next/navigation"
+import Link from "next/link"
 
-// Mock Data
-const getEvent = (id: string) => {
-    return {
-        id,
-        title: "Summer Music Festival 2026",
-        category: "Music",
-        date: "Sat, Aug 15",
-        time: "4:00 PM - 11:00 PM",
-        location: "Central Park Grand Lawn",
-        price: "$25",
-        description: "Join us for the biggest music event of the summer! Featuring top artists from around the globe, local food vendors, and art installations. This is an all-ages event.",
-        image: "https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?q=80&w=1200&auto=format&fit=crop",
-        organizer: {
-            name: "City Events Co.",
-            avatar: "https://i.pravatar.cc/150?u=cityevents"
-        },
-        attendees: 1250,
+export default async function EventDetailPage({ params }: { params: { id: string } }) {
+    const result = await getEventById(params.id)
+
+    if (!result.success || !result.event) {
+        notFound()
     }
-}
 
-export default function EventDetailsPage({ params }: { params: { id: string } }) {
-    const [isBookingOpen, setIsBookingOpen] = useState(false)
-    const event = getEvent(params.id)
-
-    if (!event) return notFound()
+    const event = result.event
+    const ticketsSold = event.tickets.length
 
     return (
-        <div className="pb-20">
-            {/* Hero Section */}
-            <div className="relative h-[60vh] w-full bg-black">
-                <Image
-                    src={event.image}
-                    alt={event.title}
-                    fill
-                    className="object-cover opacity-80"
-                    priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-
-                <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 pb-10">
-                    <Badge className="mb-4 bg-primary text-primary-foreground hover:bg-primary/90">{event.category}</Badge>
-                    <h1 className="text-4xl md:text-6xl font-black mb-4 leading-tight text-white">{event.title}</h1>
-                    <div className="flex flex-wrap gap-6 text-white/90 font-medium">
-                        <div className="flex items-center gap-2">
-                            <Calendar className="h-5 w-5 text-primary" /> {event.date}
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-primary" /> {event.time}
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <MapPin className="h-5 w-5 text-primary" /> {event.location}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="container mx-auto px-4 mt-8">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="min-h-screen bg-muted/30">
+            <div className="container mx-auto px-4 py-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Main Content */}
-                    <div className="lg:col-span-2 space-y-8">
-                        <div>
-                            <h2 className="text-2xl font-bold mb-4">About Event</h2>
-                            <p className="text-lg text-muted-foreground leading-relaxed">
-                                {event.description}
-                            </p>
+                    <div className="lg:col-span-2 space-y-6">
+                        {/* Event Image */}
+                        <div className="relative h-96 rounded-lg overflow-hidden bg-gradient-to-br from-primary/10 to-primary/5">
+                            {event.imageUrl ? (
+                                <img
+                                    src={event.imageUrl}
+                                    alt={event.title}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                    <Calendar className="h-32 w-32 text-primary/40" />
+                                </div>
+                            )}
                         </div>
 
-                        <div className="flex items-center justify-between p-6 bg-muted/30 rounded-xl border">
-                            <div className="flex items-center gap-4">
-                                <Avatar className="h-12 w-12">
-                                    <AvatarImage src={event.organizer.avatar} />
-                                    <AvatarFallback>OR</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Organized by</p>
-                                    <p className="font-bold">{event.organizer.name}</p>
+                        {/* Event Details */}
+                        <div>
+                            <div className="flex items-center gap-2 mb-4">
+                                {event.business.verified && (
+                                    <Badge variant="default">Verified Business</Badge>
+                                )}
+                            </div>
+                            <h1 className="text-4xl font-bold mb-4">{event.title}</h1>
+                            <p className="text-lg text-muted-foreground mb-6">{event.description}</p>
+
+                            <div className="space-y-3 bg-card p-6 rounded-lg border">
+                                <div className="flex items-center gap-3">
+                                    <Calendar className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-semibold">Date & Time</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {format(new Date(event.date), "EEEE, MMMM dd, yyyy 'at' h:mm a")}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                    <Building2 className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-semibold">Hosted by</p>
+                                        <Link
+                                            href={`/businesses/${event.business.id}`}
+                                            className="text-sm text-primary hover:underline"
+                                        >
+                                            {event.business.name}
+                                        </Link>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                    <MapPin className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-semibold">Location</p>
+                                        <p className="text-sm text-muted-foreground">{event.business.city}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                    <Users className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-semibold">Attendance</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {ticketsSold} ticket{ticketsSold !== 1 ? 's' : ''} sold
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="text-right">
-                                <div className="flex items-center gap-2 text-muted-foreground mb-1 justify-end">
-                                    <Users className="h-4 w-4" /> {event.attendees} attending
-                                </div>
-                                <div className="flex -space-x-2 justify-end">
-                                    {[1, 2, 3, 4].map(i => (
-                                        <div key={i} className="h-8 w-8 rounded-full border-2 border-background bg-gray-200" />
+                        </div>
+
+                        {/* Other Events from Business */}
+                        {event.business.events && event.business.events.length > 0 && (
+                            <div>
+                                <h2 className="text-2xl font-bold mb-4">More from {event.business.name}</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {event.business.events.map((relatedEvent: any) => (
+                                        <EventCard key={relatedEvent.id} event={{
+                                            ...relatedEvent,
+                                            business: event.business,
+                                            tickets: []
+                                        }} />
                                     ))}
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
-                    {/* Sidebar / Sticky Booking */}
-                    <div>
-                        <Card className="sticky top-24 space-y-6 p-6 border shadow-xl bg-card">
-                            <div className="flex justify-between items-end">
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Price</p>
-                                    <p className="text-3xl font-bold">{event.price}</p>
-                                </div>
-                                <Badge variant="outline" className="text-green-600 bg-green-50 border-green-200">
-                                    Selling Fast
-                                </Badge>
-                            </div>
-
-                            <Button
-                                size="lg"
-                                className="w-full font-bold text-lg h-14 shadow-lg btn-gradient animate-pulse hover:animate-none"
-                                onClick={() => setIsBookingOpen(true)}
-                            >
-                                <Ticket className="mr-2 h-5 w-5" /> Book Now
-                            </Button>
-
-                            <p className="text-center text-xs text-muted-foreground">
-                                Secure payment powered by ReviewFirst.
-                            </p>
-
-                            <hr className="my-4" />
-
-                            <Button variant="ghost" className="w-full">
-                                <Share2 className="mr-2 h-4 w-4" /> Share Event
-                            </Button>
-                        </Card>
+                    {/* Sidebar */}
+                    <div className="lg:col-span-1">
+                        <div className="sticky top-8">
+                            <TicketPurchaseForm
+                                eventId={event.id}
+                                eventTitle={event.title}
+                                price={event.price}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <BookingWizard
-                isOpen={isBookingOpen}
-                onClose={() => setIsBookingOpen(false)}
-            />
         </div>
     )
 }

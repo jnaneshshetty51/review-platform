@@ -1,132 +1,129 @@
-import {
-    Users,
-    ArrowUpRight,
-    CheckCircle,
-    Receipt,
-    AlertTriangle
-} from "lucide-react"
+import { getAdminStats } from "@/server/actions/admin"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Building2, MessageSquare, Calendar, Ticket, Users, CheckCircle, Clock } from "lucide-react"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+export default async function AdminDashboard() {
+    const result = await getAdminStats()
 
-export default function AdminDashboardPage() {
+    if (!result.success || !result.stats) {
+        return (
+            <div className="space-y-6">
+                <h1 className="text-3xl font-bold">Dashboard</h1>
+                <p className="text-destructive">Failed to load statistics</p>
+            </div>
+        )
+    }
+
+    const { stats } = result
+
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight">Dashboard Overview</h1>
-                <div className="flex items-center gap-2">
-                    <Button>Download Reports</Button>
-                </div>
+            <div>
+                <h1 className="text-3xl font-bold">Dashboard</h1>
+                <p className="text-muted-foreground">Overview of your platform</p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                        <div className="text-2xl font-bold">$14,293.00</div>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                        <div className="text-2xl font-bold">{stats.users}</div>
                     </CardContent>
                 </Card>
+
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Pending Approvals</CardTitle>
-                        <div className="text-2xl font-bold">12</div>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Businesses</CardTitle>
+                        <Building2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-xs text-muted-foreground">Businesses waiting for verification</p>
+                        <div className="text-2xl font-bold">{stats.businesses.total}</div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                            {stats.businesses.verified} verified
+                        </p>
                     </CardContent>
                 </Card>
+
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Bill Uploads</CardTitle>
-                        <div className="text-2xl font-bold">+234</div>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Reviews</CardTitle>
+                        <MessageSquare className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-xs text-muted-foreground">Needs manual verification</p>
+                        <div className="text-2xl font-bold">{stats.reviews.total}</div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                            {stats.reviews.verified} verified
+                        </p>
                     </CardContent>
                 </Card>
+
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-                        <div className="text-2xl font-bold">573</div>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Total Events</CardTitle>
+                        <Calendar className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-xs text-muted-foreground">+201 since last hour</p>
+                        <div className="text-2xl font-bold">{stats.events}</div>
                     </CardContent>
                 </Card>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                <Card className="col-span-4">
+            {/* Pending Items */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card className="border-orange-200 bg-orange-50/50 dark:bg-orange-950/10">
                     <CardHeader>
-                        <CardTitle>Recent Activity</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                            <Clock className="h-5 w-5 text-orange-600" />
+                            Pending Businesses
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-8">
-                            <div className="flex items-center">
-                                <div className="ml-4 space-y-1">
-                                    <p className="text-sm font-medium leading-none">New Business Signup</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        The Coffee Club applied for verification.
-                                    </p>
-                                </div>
-                                <div className="ml-auto font-medium">Just now</div>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="ml-4 space-y-1">
-                                    <p className="text-sm font-medium leading-none">Bill Uploaded</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        User #492 uploaded a receipt for $45.00
-                                    </p>
-                                </div>
-                                <div className="ml-auto font-medium">2 mins ago</div>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="ml-4 space-y-1">
-                                    <p className="text-sm font-medium leading-none">Subscription Payment</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Urban Eats renewed Premium Plan
-                                    </p>
-                                </div>
-                                <div className="ml-auto font-medium text-green-600">+$29.00</div>
-                            </div>
+                        <div className="text-3xl font-bold text-orange-600">
+                            {stats.businesses.pending}
                         </div>
+                        <p className="text-sm text-muted-foreground mt-2">
+                            Awaiting verification
+                        </p>
                     </CardContent>
                 </Card>
 
-                <Card className="col-span-3">
+                <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/10">
                     <CardHeader>
-                        <CardTitle>Action Items</CardTitle>
-                        <CardDescription>Tasks requiring your attention</CardDescription>
+                        <CardTitle className="flex items-center gap-2">
+                            <Clock className="h-5 w-5 text-blue-600" />
+                            Pending Reviews
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <Link href="/admin/approvals">
-                            <div className="flex items-center gap-4 rounded-md border p-4 hover:bg-muted/50 transition-colors cursor-pointer">
-                                <CheckCircle className="h-8 w-8 text-orange-500" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium">Verify New Businesses</p>
-                                    <p className="text-xs text-muted-foreground">12 pending applications</p>
-                                </div>
-                                <Button size="sm" variant="outline">View</Button>
-                            </div>
-                        </Link>
-
-                        <Link href="/admin/bills">
-                            <div className="flex items-center gap-4 rounded-md border p-4 hover:bg-muted/50 transition-colors cursor-pointer">
-                                <Receipt className="h-8 w-8 text-blue-500" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium">Verify Receipts</p>
-                                    <p className="text-xs text-muted-foreground">45 pending bills</p>
-                                </div>
-                                <Button size="sm" variant="outline">View</Button>
-                            </div>
-                        </Link>
+                    <CardContent>
+                        <div className="text-3xl font-bold text-blue-600">
+                            {stats.reviews.pending}
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-2">
+                            Awaiting moderation
+                        </p>
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Ticket Sales */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Ticket className="h-5 w-5" />
+                        Ticket Sales
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-3xl font-bold">{stats.tickets}</div>
+                    <p className="text-sm text-muted-foreground mt-2">
+                        Total tickets sold
+                    </p>
+                </CardContent>
+            </Card>
         </div>
     )
 }
