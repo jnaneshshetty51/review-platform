@@ -1,6 +1,6 @@
 # Review Platform
 
-A modern, full-stack Local Business Discovery and Review Platform built with Next.js 15, Prisma, and NextAuth.
+A modern, full-stack Local Business Discovery and Review Platform built with Next.js, Prisma, and NextAuth.
 
 ## 🌟 Features
 
